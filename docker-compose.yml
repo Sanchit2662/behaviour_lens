@@ -1,0 +1,67 @@
+services:
+
+  # ── Postgres ─────────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB:       behaviourlens
+      POSTGRES_USER:     bl
+      POSTGRES_PASSWORD: bl_secret
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bl -d behaviourlens"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ── Redis ─────────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ── Backend ───────────────────────────────────────────────────────────────────
+  # Single binary — serves both the API and the embedded React dashboard.
+  # Build context is the repo root so the Dockerfile can access both
+  # Frontend/ and Backend/ in one multi-stage build.
+  backend:
+    build:
+      context: .
+      dockerfile: Backend/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      PORT:               "8080"
+      DATABASE_URL:       "postgres://bl:bl_secret@postgres:5432/behaviourlens"
+      REDIS_URL:          "redis://redis:6379"
+      # Optional — set these to enable dashboard auth and event key protection:
+      # INGEST_KEY:         "your-ingest-api-key"
+      # DASHBOARD_SECRET:   "your-jwt-signing-secret"
+      # DASHBOARD_USER:     "admin"
+      # DASHBOARD_PASSWORD: "your-password"
+      # ALLOWED_ORIGINS:    "https://yourdomain.com"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  pg_data:

@@ -1,0 +1,12 @@
+Backend/.gocache/
+Backend/.gomodcache/
+Backend/server.exe
+Backend/simulator.exe
+Backend/server
+Backend/*.log
+Backend/*.out
+Backend/*.err
+Frontend/node_modules/
+Frontend/dist/
+Frontend/.npm-cache/
+*:Zone.Identifier
