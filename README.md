@@ -6,14 +6,6 @@ Most analytics tools tell you what happened yesterday. BehaviourLens tells you w
 
 ---
 
-> **Screenshots** — Add screenshots of the running dashboard, demo store, and pattern feed here.
-> - Full dashboard with live patterns and the 24h trend chart
-> - Demo store (`/demo`) side by side with the dashboard
-> - A hesitation pattern card with its explanation
-> - The active sessions sidebar with event window open
-
----
-
 ## What It Detects
 
 | Pattern | What it means | Example |
